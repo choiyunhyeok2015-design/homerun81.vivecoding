@@ -1,8 +1,6 @@
 interface Env {
   AI: Ai;
   ASSETS: { fetch(request: Request): Promise<Response> };
-  SUPABASE_URL: string;
-  SUPABASE_PUBLISHABLE_KEY: string;
   GEMINI_API_KEY?: string;
 }
 
@@ -22,15 +20,6 @@ export default {
 };
 
 async function handleChat(request: Request, env: Env): Promise<Response> {
-  const authorization = request.headers.get('Authorization');
-  if (!authorization?.startsWith('Bearer ')) return json({ error: 'Google 로그인 후 이용해 주세요.' }, 401);
-
-  // Validate the Supabase access token server-side before using the AI binding.
-  const authResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: authorization },
-  });
-  if (!authResponse.ok) return json({ error: '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.' }, 401);
-
   let body: { messages?: ChatMessage[]; provider?: string };
   try { body = await request.json() as typeof body; }
   catch { return json({ error: '요청 형식이 올바르지 않습니다.' }, 400); }
